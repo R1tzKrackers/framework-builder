@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Framework Builder</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+    }
+    .header {
+      background: #16213e;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #0f3460;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      color: #e94560;
+    }
+    .header-actions button {
+      background: #0f3460;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+    .header-actions button:hover { background: #1a4a7a; }
+    .container {
+      display: flex;
+      height: calc(100vh - 60px);
+    }
+    .sidebar {
+      width: 280px;
+      background: #16213e;
+      border-right: 1px solid #0f3460;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .main {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+    .section {
+      background: #16213e;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .section h2 {
+      font-size: 1.1rem;
+      color: #e94560;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #0f3460;
+      padding-bottom: 0.5rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.85rem;
+      color: #aaa;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 0.5rem;
+      background: #1a1a2e;
+      border: 1px solid #0f3460;
+      border-radius: 4px;
+      color: #eee;
+      font-size: 0.9rem;
+    }
+    .form-group textarea { min-height: 100px; resize: vertical; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none;
+      border-color: #e94560;
+    }
+    .btn {
+      background: #e94560;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn:hover { background: #ff6b6b; }
+    .btn-secondary {
+      background: #0f3460;
+    }
+    .btn-secondary:hover { background: #1a4a7a; }
+    .btn-small {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+    }
+    .phase-list {
+      list-style: none;
+    }
+    .phase-item {
+      background: #1a1a2e;
+      border: 1px solid #0f3460;
+      border-radius: 4px;
+      padding: 0.75rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .phase-item:hover { border-color: #e94560; }
+    .phase-item.selected { border-color: #e94560; background: #1f1f3a; }
+    .phase-item .phase-id { font-weight: bold; color: #e94560; }
+    .phase-item .phase-name { color: #aaa; font-size: 0.85rem; }
+    .phase-item .phase-actions { display: flex; gap: 0.25rem; }
+    .variables-list {
+      background: #1a1a2e;
+      border-radius: 4px;
+      padding: 0.5rem;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .variable-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #0f3460;
+    }
+    .variable-item:last-child { border-bottom: none; }
+    .variable-item .var-name { color: #e94560; font-family: monospace; }
+    .variable-item .var-path { color: #aaa; }
+    .validation-result {
+      background: #1a1a2e;
+      border-radius: 4px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    .validation-result.valid { border-left: 3px solid #4caf50; }
+    .validation-result.invalid { border-left: 3px solid #f44336; }
+    .validation-error {
+      color: #f44336;
+      font-size: 0.85rem;
+      padding: 0.25rem 0;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #0f3460;
+      margin-bottom: 1rem;
+    }
+    .tab {
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      color: #aaa;
+    }
+    .tab:hover { color: #fff; }
+    .tab.active { color: #e94560; border-bottom-color: #e94560; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: #16213e;
+      border-radius: 8px;
+      padding: 2rem;
+      min-width: 400px;
+      max-width: 600px;
+    }
+    .modal-content h3 {
+      color: #e94560;
+      margin-bottom: 1rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #0f3460;
+      color: #fff;
+      padding: 1rem 1.5rem;
+      border-radius: 4px;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.success { background: #4caf50; }
+    .toast.error { background: #f44336; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Framework Builder</h1>
+    <div class="header-actions">
+      <button onclick="showNewModal()">New Framework</button>
+      <button onclick="validateFramework()">Validate</button>
+      <button onclick="exportFramework()">Export</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="sidebar">
+      <div class="section">
+        <h2>Phases</h2>
+        <ul class="phase-list" id="phase-list"></ul>
+        <button class="btn btn-secondary" style="width:100%;margin-top:0.5rem;" onclick="showAddPhaseModal()">+ Add Phase</button>
+      </div>
+
+      <div class="section">
+        <h2>Variables</h2>
+        <div class="variables-list" id="variables-list"></div>
+        <button class="btn btn-secondary btn-small" style="width:100%;margin-top:0.5rem;" onclick="showAddVariableModal()">+ Add Variable</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="tabs">
+        <div class="tab active" data-tab="meta">Metadata</div>
+        <div class="tab" data-tab="phase">Phase Editor</div>
+        <div class="tab" data-tab="prompt">Prompt Editor</div>
+      </div>
+
+      <div class="tab-content active" id="tab-meta">
+        <div class="section">
+          <h2>Framework Metadata</h2>
+          <div class="form-group">
+            <label>ID</label>
+            <input type="text" id="meta-id" placeholder="my-framework">
+          </div>
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="meta-name" placeholder="My Framework">
+          </div>
+          <div class="form-group">
+            <label>Version</label>
+            <input type="text" id="meta-version" value="1.0.0">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="meta-description" placeholder="Framework description..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-phase">
+        <div class="section">
+          <h2>Phase Editor</h2>
+          <div id="phase-editor-placeholder" style="color:#aaa;">Select a phase from the sidebar to edit</div>
+          <div id="phase-editor" style="display:none;">
+            <div class="form-group">
+              <label>ID</label>
+              <input type="text" id="phase-id" readonly>
+            </div>
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" id="phase-name">
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="phase-description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Tool</label>
+              <select id="phase-tool">
+                <option value="Claude">Claude</option>
+                <option value="Codex">Codex</option>
+                <option value="Human+AI">Human+AI</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Group</label>
+              <select id="phase-group">
+                <option value="setup">setup</option>
+                <option value="design">design</option>
+                <option value="detail">detail</option>
+                <option value="review">review</option>
+                <option value="impl">impl</option>
+                <option value="verify">verify</option>
+                <option value="complete">complete</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Next Phases (comma-separated IDs)</label>
+              <input type="text" id="phase-next" placeholder="02-next-phase">
+            </div>
+            <div class="form-group">
+              <label>Reject Phases (comma-separated IDs)</label>
+              <input type="text" id="phase-reject" placeholder="01-prev-phase">
+            </div>
+            <button class="btn" onclick="savePhase()">Save Phase</button>
+            <button class="btn btn-secondary" onclick="deletePhase()">Delete Phase</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-prompt">
+        <div class="section">
+          <h2>Prompt Editor</h2>
+          <div id="prompt-editor-placeholder" style="color:#aaa;">Select a phase from the sidebar to edit its prompt</div>
+          <div id="prompt-editor" style="display:none;">
+            <div class="form-group">
+              <label>Prompt for: <span id="prompt-phase-id" style="color:#e94560;"></span></label>
+              <textarea id="prompt-content" style="min-height:400px;font-family:monospace;"></textarea>
+            </div>
+            <button class="btn" onclick="savePrompt()">Save Prompt</button>
+            <button class="btn btn-secondary" onclick="generatePromptTemplate()">Generate Template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Framework Modal -->
+  <div class="modal" id="new-modal">
+    <div class="modal-content">
+      <h3>Create New Framework</h3>
+      <div class="form-group">
+        <label>Framework ID</label>
+        <input type="text" id="new-id" placeholder="my-framework">
+      </div>
+      <div class="form-group">
+        <label>Framework Name</label>
+        <input type="text" id="new-name" placeholder="My Framework">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="new-description" placeholder="Description..."></textarea>
+      </div>
+      <button class="btn" onclick="createNewFramework()">Create</button>
+      <button class="btn btn-secondary" onclick="hideModal('new-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Add Phase Modal -->
+  <div class="modal" id="add-phase-modal">
+    <div class="modal-content">
+      <h3>Add New Phase</h3>
+      <div class="form-group">
+        <label>Phase ID</label>
+        <input type="text" id="add-phase-id" placeholder="01-phase-name">
+      </div>
+      <div class="form-group">
+        <label>Phase Name</label>
+        <input type="text" id="add-phase-name" placeholder="Phase Name">
+      </div>
+      <button class="btn" onclick="addPhase()">Add</button>
+      <button class="btn btn-secondary" onclick="hideModal('add-phase-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Add Variable Modal -->
+  <div class="modal" id="add-variable-modal">
+    <div class="modal-content">
+      <h3>Add Variable</h3>
+      <div class="form-group">
+        <label>Variable Name</label>
+        <input type="text" id="add-var-name" placeholder="MY_VAR">
+      </div>
+      <div class="form-group">
+        <label>Config Path</label>
+        <input type="text" id="add-var-path" placeholder="project.my_setting">
+      </div>
+      <button class="btn" onclick="addVariable()">Add</button>
+      <button class="btn btn-secondary" onclick="hideModal('add-variable-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // State
+    let framework = {
+      meta: { id: '', name: '', version: '1.0.0', description: '' },
+      variables: {
+        PROJECT_NAME: 'project.name',
+        DESIGN_ROLE: 'roles.design',
+        IMPL_ROLE: 'roles.impl',
+        SPEC_DIR: 'directories.ux_spec',
+        IMPL_DIR: 'directories.impl',
+        TEST_DIR: 'directories.test'
+      },
+      phases: []
+    };
+    let prompts = {};
+    let selectedPhaseId = null;
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      setupTabs();
+      render();
+    });
+
+    function setupTabs() {
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        });
+      });
+    }
+
+    function render() {
+      renderPhaseList();
+      renderVariablesList();
+      renderMetadata();
+    }
+
+    function renderPhaseList() {
+      const list = document.getElementById('phase-list');
+      list.innerHTML = framework.phases.map(p => `
+        <li class="phase-item ${selectedPhaseId === p.id ? 'selected' : ''}" onclick="selectPhase('${p.id}')">
+          <div>
+            <div class="phase-id">${p.id}</div>
+            <div class="phase-name">${p.name}</div>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function renderVariablesList() {
+      const list = document.getElementById('variables-list');
+      list.innerHTML = Object.entries(framework.variables).map(([name, path]) => `
+        <div class="variable-item">
+          <span class="var-name">{{${name}}}</span>
+          <span class="var-path">${path}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderMetadata() {
+      document.getElementById('meta-id').value = framework.meta.id;
+      document.getElementById('meta-name').value = framework.meta.name;
+      document.getElementById('meta-version').value = framework.meta.version;
+      document.getElementById('meta-description').value = framework.meta.description;
+    }
+
+    // Modals
+    function showNewModal() { document.getElementById('new-modal').classList.add('show'); }
+    function showAddPhaseModal() { document.getElementById('add-phase-modal').classList.add('show'); }
+    function showAddVariableModal() { document.getElementById('add-variable-modal').classList.add('show'); }
+    function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    // Actions
+    async function createNewFramework() {
+      const id = document.getElementById('new-id').value.trim();
+      const name = document.getElementById('new-name').value.trim();
+      const description = document.getElementById('new-description').value.trim();
+
+      if (!id || !name) {
+        showToast('ID and Name are required', 'error');
+        return;
+      }
+
+      const res = await fetch('/api/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name, description })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        framework = data.framework;
+        prompts = {};
+        selectedPhaseId = null;
+        render();
+        hideModal('new-modal');
+        showToast('Framework created', 'success');
+      }
+    }
+
+    async function addPhase() {
+      const id = document.getElementById('add-phase-id').value.trim();
+      const name = document.getElementById('add-phase-name').value.trim();
+
+      if (!id || !name) {
+        showToast('ID and Name are required', 'error');
+        return;
+      }
+
+      if (framework.phases.some(p => p.id === id)) {
+        showToast('Phase ID already exists', 'error');
+        return;
+      }
+
+      const res = await fetch('/api/phase/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        framework.phases.push(data.phase);
+        prompts[id] = '';
+        render();
+        hideModal('add-phase-modal');
+        document.getElementById('add-phase-id').value = '';
+        document.getElementById('add-phase-name').value = '';
+        showToast('Phase added', 'success');
+      }
+    }
+
+    function addVariable() {
+      const name = document.getElementById('add-var-name').value.trim().toUpperCase();
+      const path = document.getElementById('add-var-path').value.trim();
+
+      if (!name || !path) {
+        showToast('Name and Path are required', 'error');
+        return;
+      }
+
+      framework.variables[name] = path;
+      renderVariablesList();
+      hideModal('add-variable-modal');
+      document.getElementById('add-var-name').value = '';
+      document.getElementById('add-var-path').value = '';
+      showToast('Variable added', 'success');
+    }
+
+    function selectPhase(id) {
+      selectedPhaseId = id;
+      renderPhaseList();
+
+      const phase = framework.phases.find(p => p.id === id);
+      if (phase) {
+        document.getElementById('phase-editor-placeholder').style.display = 'none';
+        document.getElementById('phase-editor').style.display = 'block';
+        document.getElementById('phase-id').value = phase.id;
+        document.getElementById('phase-name').value = phase.name;
+        document.getElementById('phase-description').value = phase.description || '';
+        document.getElementById('phase-tool').value = phase.tool || 'Claude';
+        document.getElementById('phase-group').value = phase.group || 'design';
+        document.getElementById('phase-next').value = (phase.next || []).join(', ');
+        document.getElementById('phase-reject').value = (phase.reject || []).join(', ');
+
+        document.getElementById('prompt-editor-placeholder').style.display = 'none';
+        document.getElementById('prompt-editor').style.display = 'block';
+        document.getElementById('prompt-phase-id').textContent = phase.id;
+        document.getElementById('prompt-content').value = prompts[phase.id] || '';
+      }
+    }
+
+    function savePhase() {
+      if (!selectedPhaseId) return;
+
+      const phase = framework.phases.find(p => p.id === selectedPhaseId);
+      if (phase) {
+        phase.name = document.getElementById('phase-name').value;
+        phase.description = document.getElementById('phase-description').value;
+        phase.tool = document.getElementById('phase-tool').value;
+        phase.group = document.getElementById('phase-group').value;
+        phase.next = document.getElementById('phase-next').value.split(',').map(s => s.trim()).filter(s => s);
+        phase.reject = document.getElementById('phase-reject').value.split(',').map(s => s.trim()).filter(s => s);
+        render();
+        showToast('Phase saved', 'success');
+      }
+    }
+
+    function deletePhase() {
+      if (!selectedPhaseId) return;
+      if (!confirm('Delete this phase?')) return;
+
+      framework.phases = framework.phases.filter(p => p.id !== selectedPhaseId);
+      delete prompts[selectedPhaseId];
+      selectedPhaseId = null;
+
+      document.getElementById('phase-editor-placeholder').style.display = 'block';
+      document.getElementById('phase-editor').style.display = 'none';
+      document.getElementById('prompt-editor-placeholder').style.display = 'block';
+      document.getElementById('prompt-editor').style.display = 'none';
+
+      render();
+      showToast('Phase deleted', 'success');
+    }
+
+    function savePrompt() {
+      if (!selectedPhaseId) return;
+      prompts[selectedPhaseId] = document.getElementById('prompt-content').value;
+      showToast('Prompt saved', 'success');
+    }
+
+    async function generatePromptTemplate() {
+      if (!selectedPhaseId) return;
+
+      const phase = framework.phases.find(p => p.id === selectedPhaseId);
+      const res = await fetch('/api/prompt/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phase, variables: framework.variables })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        document.getElementById('prompt-content').value = data.content;
+        prompts[selectedPhaseId] = data.content;
+        showToast('Template generated', 'success');
+      }
+    }
+
+    async function validateFramework() {
+      // Update metadata from form
+      framework.meta.id = document.getElementById('meta-id').value;
+      framework.meta.name = document.getElementById('meta-name').value;
+      framework.meta.version = document.getElementById('meta-version').value;
+      framework.meta.description = document.getElementById('meta-description').value;
+
+      const res = await fetch('/api/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ framework })
+      });
+      const data = await res.json();
+
+      if (data.valid) {
+        showToast('Validation passed!', 'success');
+      } else {
+        showToast('Validation failed: ' + data.errors.join(', '), 'error');
+      }
+    }
+
+    async function exportFramework() {
+      // Update metadata from form
+      framework.meta.id = document.getElementById('meta-id').value;
+      framework.meta.name = document.getElementById('meta-name').value;
+      framework.meta.version = document.getElementById('meta-version').value;
+      framework.meta.description = document.getElementById('meta-description').value;
+
+      if (!framework.meta.id) {
+        showToast('Framework ID is required', 'error');
+        return;
+      }
+
+      const res = await fetch('/api/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ framework, prompts })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showToast(data.message, 'success');
+      } else {
+        showToast('Export failed: ' + data.error, 'error');
+      }
+    }
+
+    function showToast(message, type = '') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show ' + type;
+      setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+  </script>
+</body>
+</html>
